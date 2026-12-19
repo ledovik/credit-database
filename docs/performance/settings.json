@@ -1,0 +1,38 @@
+{
+  "block_size": [
+    "8192",
+    null
+  ],
+  "effective_cache_size": [
+    "524288",
+    "8kB"
+  ],
+  "jit": [
+    "off",
+    null
+  ],
+  "max_parallel_workers_per_gather": [
+    "0",
+    null
+  ],
+  "random_page_cost": [
+    "4",
+    null
+  ],
+  "server_version": [
+    "16.11",
+    null
+  ],
+  "shared_buffers": [
+    "16384",
+    "8kB"
+  ],
+  "track_io_timing": [
+    "on",
+    null
+  ],
+  "work_mem": [
+    "65536",
+    "kB"
+  ]
+}

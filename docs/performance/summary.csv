@@ -1,0 +1,11 @@
+query,phase,median_ms,hit,read,temp_read,temp_written,rows,scan
+Q1,before,139.059,6282,0,0,0,5,Seq Scan applications | Seq Scan financial_reports | Seq Scan financial_reports | Index Scan contracts contracts_application_id_key
+Q2,before,1045.645,5132,0,0,0,191388,Seq Scan contracts | Subquery Scan | Seq Scan collateral
+Q4,before,813.831,209,104267,0,0,94,Seq Scan payments
+Q6,before,125.095,107,15357,0,0,7,Seq Scan bureau_loans
+Q7,before,141.023,2447,10977,0,0,20,Seq Scan applications | Subquery Scan | Seq Scan previous_applications
+Q1,after,0.07,44,0,0,0,5,Index Only Scan financial_reports ix_profit | Index Only Scan financial_reports ix_profit | Index Only Scan applications ix_application_owner | Index Scan contracts contracts_application_id_key
+Q2,after,981.157,5132,0,0,0,191388,Seq Scan contracts | Subquery Scan | Seq Scan collateral
+Q4,after,25.974,20831,0,0,0,94,Index Only Scan payments ix_late_payments
+Q6,after,0.286,11,0,0,0,7,Index Only Scan bureau_loans ix_long_overdue
+Q7,after,39.254,2371,0,0,0,20,Seq Scan applications | Subquery Scan | Index Only Scan previous_applications ix_recent_refusal

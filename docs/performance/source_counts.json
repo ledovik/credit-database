@@ -1,0 +1,24 @@
+{
+  "application_train": {
+    "source": 307511,
+    "loaded": 307511,
+    "excluded": 0
+  },
+  "previous_application": {
+    "source": 1670214,
+    "loaded": 1413701,
+    "excluded": 256513
+  },
+  "bureau": {
+    "source": 1716428,
+    "loaded": 1465325,
+    "excluded": 251103
+  },
+  "installments_payments": {
+    "source": 13605401,
+    "loaded": 10572221,
+    "excluded": 3033180,
+    "outside_train": 2013809,
+    "unmatched": 1019371
+  }
+}

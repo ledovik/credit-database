@@ -1,0 +1,84 @@
+                                                                            statement                                                                             | calls | total_ms 
+------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------+----------
+ SAVEPOINT "_pg3_1"                                                                                                                                               |   180 |     1.00
+ RELEASE "_pg3_1"                                                                                                                                                 |   180 |     0.18
+ COPY credit."payments" ("source_row", "previous_id", "schedule_version", "installment_no", "due_day", "paid_day", "due_amount", "paid_amount") FROM STDIN WITH ( |   137 | 94408.12
+ INSERT INTO credit.products(name) VALUES ($1) ON CONFLICT DO NOTHING                                                                                             |    76 |     3.02
+ FETCH FORWARD 5000 FROM "analytics_rows"                                                                                                                         |    51 |   266.83
+ SELECT name, product_id FROM credit.products                                                                                                                     |    21 |     0.22
+ COPY credit."bureau_loans" ("bureau_id", "borrower_id", "status", "currency", "loan_type", "overdue_days", "debt") FROM STDIN WITH (FORMAT CSV)                  |    18 | 12866.69
+ COPY credit."previous_applications" ("previous_id", "borrower_id", "product_id", "decision", "decision_day", "requested") FROM STDIN WITH (FORMAT CSV)           |    17 | 19221.33
+ BEGIN                                                                                                                                                            |     9 |     0.06
+ CLOSE "analytics_rows"                                                                                                                                           |     8 |     4.14
+(10 rows)
+
+                                                                            statement                                                                             | calls | total_ms | mean_ms | shared_blks_read | temp_blks_written 
+------------------------------------------------------------------------------------------------------------------------------------------------------------------+-------+----------+---------+------------------+-------------------
+ COPY credit."payments" ("source_row", "previous_id", "schedule_version", "installment_no", "due_day", "paid_day", "due_amount", "paid_amount") FROM STDIN WITH ( |   137 | 94408.12 |  689.11 |            78425 |                 0
+ COPY credit."previous_applications" ("previous_id", "borrower_id", "product_id", "decision", "decision_day", "requested") FROM STDIN WITH (FORMAT CSV)           |    17 | 19221.33 | 1130.67 |               87 |                 0
+ COPY credit."bureau_loans" ("bureau_id", "borrower_id", "status", "currency", "loan_type", "overdue_days", "debt") FROM STDIN WITH (FORMAT CSV)                  |    18 | 12866.69 |  714.82 |             1385 |                 0
+ SELECT count(*), coalesce(sum(n-$1),$2)::bigint FROM (                                                                                                          +|     1 |  8218.88 | 8218.88 |           104476 |            192400
+             SELECT count(*) AS n FROM credit.payments                                                                                                           +|       |          |         |                  | 
+             GROUP BY previous_id, schedule_version,                                                                                                              |       |          |         |                  | 
+ COPY credit."applications" ("application_id", "borrower_id", "product_id", "income", "credit_amount", "target") FROM STDIN WITH (FORMAT CSV)                     |     4 |  3773.57 |  943.39 |                6 |                 0
+ -- Коэффициенты зависят только от ключей. Это модель, а не оценка реальной прибыли.                                                                             +|     1 |  3419.97 | 3419.97 |             2348 |              3463
+ WITH base AS (                                                                                                                                                  +|       |          |         |                  | 
+     SELECT borrower_id, sum(credit_amount) AS credit, max(inc                                                                                                    |       |          |         |                  | 
+ INSERT INTO contracts (application_id, issued_on, principal, outstanding)                                                                                       +|     1 |  2650.55 | 2650.55 |             4858 |                 0
+ SELECT application_id, date $1, round(credit_amount, $2),                                                                                                       +|       |          |         |                  | 
+        round(credit_amount *                                                                                                                                     |       |          |         |                  | 
+ VACUUM (ANALYZE) credit.contacts, credit.guarantors, credit.borrowers, credit.applications, credit.previous_applications, credit.bureau_loans, credit.payments,  |     1 |  2284.28 | 2284.28 |           199577 |                 0
+ INSERT INTO contacts (borrower_id, display_name, email)                                                                                                         +|     1 |  2257.45 | 2257.45 |             3124 |                 0
+ SELECT borrower_id, $1 || borrower_id, $2 || borrower_id || $3                                                                                                  +|       |          |         |                  | 
+ FROM borrowers                                                                                                                                                   |       |          |         |                  | 
+ SELECT count(*) FROM (SELECT "source_row" FROM "credit"."payments" GROUP BY "source_row" HAVING count(*) > $1) d                                                 |     1 |  1839.34 | 1839.34 |            28890 |                 0
+(10 rows)
+
+        relname        |           indexrelname           | idx_scan | idx_tup_read | idx_tup_fetch 
+-----------------------+----------------------------------+----------+--------------+---------------
+ previous_applications | previous_applications_pkey       | 10572223 |     11985923 |      10572222
+ borrowers             | borrowers_pkey                   |  3801570 |      4109080 |       3801566
+ products              | products_pkey                    |  1721292 |      1721216 |       1721216
+ contracts             | contracts_pkey                   |   366750 |       981774 |        674498
+ applications          | applications_pkey                |   307531 |       922553 |        615032
+ products              | products_name_key                |       76 |           72 |            72
+ financial_reports     | financial_reports_pkey           |       24 |       615045 |        307535
+ applications          | ix_application_owner             |       24 |           27 |             6
+ contracts             | contracts_application_id_key     |       19 |           19 |            18
+ contacts              | contacts_pkey                    |        3 |       307516 |            23
+ payments              | ix_late_payments                 |        3 |        60202 |             0
+ financial_reports     | ix_profit                        |        3 |            6 |             0
+ payments              | payments_pkey                    |        3 |     10572223 |             1
+ bureau_loans          | bureau_loans_pkey                |        2 |      1465326 |             1
+ collateral            | collateral_pkey                  |        2 |       289904 |           102
+ collateral            | ix_assets                        |        2 |       289904 |           102
+ bureau_loans          | ix_long_overdue                  |        2 |         2296 |             0
+ previous_applications | ix_recent_refusal                |        2 |        22294 |             0
+ audit_log             | audit_log_pkey                   |        1 |           11 |             0
+ guarantors            | guarantors_pkey                  |        1 |            1 |             1
+ contacts              | contacts_email_key               |        0 |            0 |             0
+ guarantors            | guarantors_contract_id_email_key |        0 |            0 |             0
+(22 rows)
+
+        relname        | seq_scan | idx_scan | n_live_tup | n_dead_tup | table_bytes | index_bytes | total_bytes 
+-----------------------+----------+----------+------------+------------+-------------+-------------+-------------
+ payments              |        9 |        6 |   10561131 |          0 |   856129536 |   238714880 |  1094844416
+ bureau_loans          |        6 |        4 |    1465325 |          0 |   126746624 |    53739520 |   180486144
+ previous_applications |        6 | 10572225 |    1413701 |          0 |    90824704 |    40476672 |   131301376
+ contacts              |        5 |        3 |     307511 |          3 |    26017792 |    22241280 |    48259072
+ collateral            |        7 |        4 |     289902 |          1 |    23281664 |    16990208 |    40271872
+ applications          |       16 |   307555 |     307511 |          2 |    19234816 |    16646144 |    35880960
+ financial_reports     |        7 |       27 |     307511 |          1 |    16080896 |    18366464 |    34447360
+ contracts             |       15 |   366769 |     307511 |          3 |    18833408 |    13860864 |    32694272
+ mv_risk               |       11 |          |     307511 |          0 |    26255360 |           0 |    26255360
+ borrowers             |        6 |  3801570 |     307511 |          2 |    15376384 |     6930432 |    22306816
+ guarantors            |        5 |        1 |      76837 |          0 |     8437760 |     6266880 |    14704640
+ products              |       38 |  1721368 |          4 |          1 |       49152 |       32768 |       81920
+ audit_log             |        7 |        1 |          0 |         11 |       16384 |       16384 |       32768
+(13 rows)
+
+ current_database | db_size 
+------------------+---------
+ credit_lab       | 1592 MB
+(1 row)
+

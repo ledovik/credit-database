@@ -1,0 +1,162 @@
+BEGIN
+SET
+CREATE FUNCTION
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+psql:sql/tests.sql:23: NOTICE:  OK postgres [23505] duplicate key value violates unique constraint "borrowers_pkey"
+ must_fail 
+-----------
+ 
+(1 row)
+
+psql:sql/tests.sql:24: NOTICE:  OK postgres [23503] insert or update on table "contacts" violates foreign key constraint "contacts_borrower_id_fkey"
+ must_fail 
+-----------
+ 
+(1 row)
+
+psql:sql/tests.sql:25: NOTICE:  OK postgres [23502] null value in column "income_type" of relation "borrowers" violates not-null constraint
+ must_fail 
+-----------
+ 
+(1 row)
+
+psql:sql/tests.sql:26: NOTICE:  OK postgres [23514] new row for relation "borrowers" violates check constraint "borrowers_children_check"
+ must_fail 
+-----------
+ 
+(1 row)
+
+psql:sql/tests.sql:27: NOTICE:  OK postgres [23505] duplicate key value violates unique constraint "products_name_key"
+ must_fail 
+-----------
+ 
+(1 row)
+
+SET
+INSERT 0 1
+UPDATE 1
+INSERT 0 1
+psql:sql/tests.sql:33: NOTICE:  OK hc_manager [23514] Сумма 50000.01 превышает 50 процентов выручки за 2025 год. Лимит 50000.000000000000
+ must_fail 
+-----------
+ 
+(1 row)
+
+psql:sql/tests.sql:34: NOTICE:  OK hc_manager [42501] permission denied for table contracts
+ must_fail 
+-----------
+ 
+(1 row)
+
+psql:sql/tests.sql:35: NOTICE:  OK hc_manager [42501] permission denied for table audit_log
+ must_fail 
+-----------
+ 
+(1 row)
+
+INSERT 0 1
+DELETE 1
+RESET
+psql:sql/tests.sql:40: NOTICE:  OK postgres [23514] Сумма 50000.01 превышает 50 процентов выручки за 2025 год. Лимит 50000.000000000000
+ must_fail 
+-----------
+ 
+(1 row)
+
+psql:sql/tests.sql:41: NOTICE:  OK postgres [23514] Нет положительной выручки за 2026 год
+ must_fail 
+-----------
+ 
+(1 row)
+
+SET
+DO
+psql:sql/tests.sql:53: NOTICE:  OK hc_risk [42501] permission denied for table contacts
+ must_fail 
+-----------
+ 
+(1 row)
+
+RESET
+SET
+ mart_rows 
+-----------
+    307511
+(1 row)
+
+ portfolio_rows 
+----------------
+         307512
+(1 row)
+
+psql:sql/tests.sql:59: NOTICE:  OK hc_analyst [42501] permission denied for table guarantors
+ must_fail 
+-----------
+ 
+(1 row)
+
+psql:sql/tests.sql:60: NOTICE:  OK hc_analyst [42501] permission denied for table contacts
+ must_fail 
+-----------
+ 
+(1 row)
+
+psql:sql/tests.sql:61: NOTICE:  OK hc_analyst [42501] permission denied for table contracts
+ must_fail 
+-----------
+ 
+(1 row)
+
+psql:sql/tests.sql:62: NOTICE:  OK hc_analyst [42501] permission denied for function refresh_mart
+ must_fail 
+-----------
+ 
+(1 row)
+
+RESET
+SET
+ product_count 
+---------------
+             4
+(1 row)
+
+psql:sql/tests.sql:67: NOTICE:  OK hc_admin [42501] permission denied for table contacts
+ must_fail 
+-----------
+ 
+(1 row)
+
+psql:sql/tests.sql:68: NOTICE:  OK hc_admin [42501] permission denied for table audit_log
+ must_fail 
+-----------
+ 
+(1 row)
+
+RESET
+SET
+psql:sql/tests.sql:72: NOTICE:  OK hc_auditor [42501] permission denied for table audit_log
+ must_fail 
+-----------
+ 
+(1 row)
+
+psql:sql/tests.sql:73: NOTICE:  OK hc_auditor [42501] permission denied for table borrowers
+ must_fail 
+-----------
+ 
+(1 row)
+
+DO
+   actor    | table_name | operation |                                    old_data                                    |                                                       new_data                                                       
+------------+------------+-----------+--------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------
+ hc_manager | contacts   | INSERT    |                                                                                | {"email": "test@example.invalid", "borrower_id": -1, "display_name": "Тест"}
+ hc_manager | contacts   | UPDATE    | {"email": "test@example.invalid", "borrower_id": -1, "display_name": "Тест"}   | {"email": "new@example.invalid", "borrower_id": -1, "display_name": "Тест"}
+ hc_manager | contracts  | INSERT    |                                                                                | {"issued_on": "2026-03-01", "principal": 50000.00, "contract_id": -1, "outstanding": 30000.00, "application_id": -1}
+ hc_manager | collateral | INSERT    |                                                                                | {"kind": "Тест", "asset_id": 289903, "valuation": 25000.00, "contract_id": -1}
+ hc_manager | collateral | DELETE    | {"kind": "Тест", "asset_id": 289903, "valuation": 25000.00, "contract_id": -1} | 
+(5 rows)
+
+RESET
+ROLLBACK
